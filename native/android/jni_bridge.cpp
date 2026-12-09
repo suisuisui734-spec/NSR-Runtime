@@ -56,14 +56,16 @@ const char* gpu_vendor(std::uint32_t vendor_id) {
 }
 
 std::string query_vulkan_devices() {
-    VkApplicationInfo app_info{VK_STRUCTURE_TYPE_APPLICATION_INFO};
+    VkApplicationInfo app_info{};
+    app_info.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
     app_info.pApplicationName = "NSR Runtime";
     app_info.applicationVersion = 1;
     app_info.pEngineName = "NSR capability probe";
     app_info.engineVersion = 1;
     app_info.apiVersion = VK_API_VERSION_1_0;
 
-    VkInstanceCreateInfo create_info{VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO};
+    VkInstanceCreateInfo create_info{};
+    create_info.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
     create_info.pApplicationInfo = &app_info;
 
     VkInstance instance = VK_NULL_HANDLE;
