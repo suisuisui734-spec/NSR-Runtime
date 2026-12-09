@@ -4,7 +4,7 @@ A single-game Android runtime research project targeting **Naruto Shippuden: Ult
 
 ## Project status
 
-**Stage: foundation / architecture.** This repository does not yet contain a working Windows compatibility runtime or a playable APK. The first milestone is a clean, buildable native core and a documented integration boundary.
+**Stage: Android foundation + hardware probing.** The debug APK and native-core CI build successfully. The Box64 Android cross-build is still being validated; no Box64 artifact has been accepted yet. Wine 11 and game execution are not integrated, so this is not a playable APK.
 
 ## Goals
 
@@ -41,7 +41,7 @@ This repository contains only original project code and integration metadata. Us
 - [x] Establish project scope and architecture.
 - [ ] Add a buildable native runtime coordinator.
 - [ ] Add Android application shell and JNI bridge.
-- [ ] Add device/GPU capability reporting.
+- [x] Add Vulkan GPU capability reporting (device name, vendor family, API version; runtime validation on target hardware still required).
 - [ ] Integrate and validate CPU translation and Windows compatibility components.
 - [ ] Implement game-folder validation for `NSUNSR.exe`.
-- [ ] Produce and test a debug APK on target hardware.
+- [x] Produce a reproducible debug APK artifact in GitHub Actions.\n- [ ] Install and test the debug APK on target hardware.
