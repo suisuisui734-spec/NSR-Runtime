@@ -7,4 +7,5 @@ internal object NativeBridge {
 
     external fun runtimeVersion(): String
     external fun reportGameSelection(treeUri: String, executableFound: Boolean): String
+    external fun validateImportedGame(executablePath: String): Boolean
 }
