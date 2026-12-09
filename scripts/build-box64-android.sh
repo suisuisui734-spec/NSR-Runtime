@@ -4,7 +4,7 @@ set -euo pipefail
 : "${ANDROID_NDK_HOME:?Set ANDROID_NDK_HOME to an installed Android NDK}"
 : "${BOX64_SOURCE_DIR:?Set BOX64_SOURCE_DIR to the pinned Box64 source checkout}"
 : "${BOX64_BUILD_DIR:=build-box64-android}"
-: "${ANDROID_API:=26}"
+: "${ANDROID_API:=28}"
 
 TOOLCHAIN="${ANDROID_NDK_HOME}/build/cmake/android.toolchain.cmake"
 if [[ ! -f "${TOOLCHAIN}" ]]; then
@@ -27,8 +27,8 @@ cmake -S "${BOX64_SOURCE_DIR}" -B "${BOX64_BUILD_DIR}" \
   -DNO_CONF_INSTALL=ON \
   -DNO_LIB_INSTALL=ON \
   -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_C_FLAGS="-DTERMUX=1" \
-  -DCMAKE_CXX_FLAGS="-DTERMUX=1"
+  -DCMAKE_C_FLAGS="-DTERMUX=1 -DANDROID=1" \
+  -DCMAKE_CXX_FLAGS="-DTERMUX=1 -DANDROID=1"
 
 cmake --build "${BOX64_BUILD_DIR}" --parallel "${BUILD_JOBS:-2}"
 
