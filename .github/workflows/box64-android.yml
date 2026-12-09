@@ -55,8 +55,15 @@ jobs:
             echo "sdkmanager was not found below ANDROID_HOME=$ANDROID_HOME" >&2
             exit 2
           fi
+          set +o pipefail
           yes | "$SDKMANAGER" --licenses >/dev/null
-          "$SDKMANAGER" "ndk;27.2.12479018"
+          license_status=${PIPESTATUS[1]}
+          set -o pipefail
+          if [[ "$license_status" -ne 0 ]]; then
+            echo "Android SDK license acceptance failed." >&2
+            exit "$license_status"
+          fi
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "ndk;27.2.12479018"
           test -d "$ANDROID_HOME/ndk/27.2.12479018"
 
       - name: Build Box64 for Android ARM64
