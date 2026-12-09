@@ -1,0 +1,10 @@
+/build/
+/cmake-build-*/
+/.gradle/
+/.idea/
+*.apk
+*.aab
+*.so
+*.o
+*.a
+.DS_Store
