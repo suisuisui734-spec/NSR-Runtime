@@ -1,0 +1,77 @@
+name: Box64 Android ARM64 Build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'runtime/box64.lock'
+      - 'scripts/build-box64-android.sh'
+      - '.github/workflows/box64-android.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'runtime/box64.lock'
+      - 'scripts/build-box64-android.sh'
+      - '.github/workflows/box64-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  box64-arm64:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout NSR Runtime
+        uses: actions/checkout@v4
+
+      - name: Read pinned upstream revision
+        id: pin
+        shell: bash
+        run: |
+          source runtime/box64.lock
+          echo "commit=${UPSTREAM_COMMIT}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout pinned Box64 source
+        uses: actions/checkout@v4
+        with:
+          repository: ptitSeb/box64
+          ref: ${{ steps.pin.outputs.commit }}
+          path: third_party/box64
+          persist-credentials: false
+
+      - name: Set up Java for Android SDK tools
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install pinned NDK package
+        run: sdkmanager 'ndk;27.2.12479018'
+
+      - name: Build Box64 for Android ARM64
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/27.2.12479018
+          BOX64_SOURCE_DIR: third_party/box64
+          BOX64_BUILD_DIR: build-box64-android
+          ANDROID_API: '26'
+          BUILD_JOBS: '2'
+        run: bash scripts/build-box64-android.sh
+
+      - name: Package build metadata
+        run: |
+          mkdir -p box64-output
+          cp build-box64-android/box64 box64-output/
+          cp third_party/box64/LICENSE box64-output/BOX64-LICENSE
+          cp runtime/box64.lock box64-output/
+          sha256sum box64-output/box64 > box64-output/SHA256SUMS
+
+      - name: Upload Box64 Android ARM64 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nsr-box64-android-arm64
+          path: box64-output/*
+          if-no-files-found: error
