@@ -1,0 +1,10 @@
+package com.suisuisui.nsr
+
+internal object NativeBridge {
+    init {
+        System.loadLibrary("nsr_android")
+    }
+
+    external fun runtimeVersion(): String
+    external fun reportGameSelection(treeUri: String, executableFound: Boolean): String
+}
