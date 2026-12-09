@@ -18,6 +18,11 @@ if(ANDROID)
     add_library(nsr_android SHARED
         native/android/jni_bridge.cpp
     )
+    find_library(VULKAN_LIBRARY vulkan)
+    if(VULKAN_LIBRARY)
+        target_link_libraries(nsr_android PRIVATE ${VULKAN_LIBRARY})
+        target_compile_definitions(nsr_android PRIVATE NSR_HAS_VULKAN=1)
+    endif()
     target_link_libraries(nsr_android PRIVATE nsr_core)
     target_compile_options(nsr_android PRIVATE
         $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
