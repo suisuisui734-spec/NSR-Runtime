@@ -71,7 +71,7 @@ jobs:
         env:
           BOX64_SOURCE_DIR: third_party/box64
           BOX64_BUILD_DIR: build-box64-android
-          ANDROID_API: '26'
+          ANDROID_API: '28'
           BUILD_JOBS: '2'
         run: |
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
