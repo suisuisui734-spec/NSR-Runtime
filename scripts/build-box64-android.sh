@@ -12,18 +12,23 @@ if [[ ! -f "${TOOLCHAIN}" ]]; then
   exit 2
 fi
 
+# This build targets Android's Bionic environment. Box64's Android/Termux
+# compatibility path avoids pthread APIs that Bionic does not expose.
 cmake -S "${BOX64_SOURCE_DIR}" -B "${BOX64_BUILD_DIR}" \
   -DCMAKE_TOOLCHAIN_FILE="${TOOLCHAIN}" \
   -DANDROID_ABI=arm64-v8a \
   -DANDROID_PLATFORM="android-${ANDROID_API}" \
   -DANDROID=ON \
+  -DTERMUX=ON \
   -DARM64=ON \
   -DARM_DYNAREC=ON \
   -DBOX32=OFF \
   -DBOX32_BINFMT=OFF \
   -DNO_CONF_INSTALL=ON \
   -DNO_LIB_INSTALL=ON \
-  -DCMAKE_BUILD_TYPE=Release
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_C_FLAGS="-DTERMUX=1" \
+  -DCMAKE_CXX_FLAGS="-DTERMUX=1"
 
 cmake --build "${BOX64_BUILD_DIR}" --parallel "${BUILD_JOBS:-2}"
 
