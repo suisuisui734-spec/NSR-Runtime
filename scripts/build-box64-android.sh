@@ -12,14 +12,15 @@ if [[ ! -f "${TOOLCHAIN}" ]]; then
   exit 2
 fi
 
-# This build targets Android's Bionic environment. Box64's Android/Termux
-# compatibility path avoids pthread APIs that Bionic does not expose.
+# Build for native Android/Bionic, not Termux. Upstream's TERMUX path adds
+# libandroid-sysv-semaphore, which is not shipped by the Android NDK.
+# Android's Bionic libc already provides the pthread APIs used by this build.
 cmake -S "${BOX64_SOURCE_DIR}" -B "${BOX64_BUILD_DIR}" \
   -DCMAKE_TOOLCHAIN_FILE="${TOOLCHAIN}" \
   -DANDROID_ABI=arm64-v8a \
   -DANDROID_PLATFORM="android-${ANDROID_API}" \
   -DANDROID=ON \
-  -DTERMUX=ON \
+  -DTERMUX=OFF \
   -DARM64=ON \
   -DARM_DYNAREC=ON \
   -DBOX32=OFF \
@@ -27,8 +28,8 @@ cmake -S "${BOX64_SOURCE_DIR}" -B "${BOX64_BUILD_DIR}" \
   -DNO_CONF_INSTALL=ON \
   -DNO_LIB_INSTALL=ON \
   -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_C_FLAGS="-DTERMUX=1 -DANDROID=1" \
-  -DCMAKE_CXX_FLAGS="-DTERMUX=1 -DANDROID=1"
+  -DCMAKE_C_FLAGS="-DANDROID=1" \
+  -DCMAKE_CXX_FLAGS="-DANDROID=1"
 
 cmake --build "${BOX64_BUILD_DIR}" --parallel "${BUILD_JOBS:-2}"
 
