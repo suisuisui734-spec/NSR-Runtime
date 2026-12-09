@@ -16,6 +16,7 @@ class MainActivity : Activity() {
     private lateinit var statusView: TextView
     private lateinit var chooseButton: Button
     private lateinit var importButton: Button
+    private lateinit var graphicsView: TextView
     private var selectedTreeUri: Uri? = null
     private val folderPickerRequest = 4102
 
@@ -43,6 +44,11 @@ class MainActivity : Activity() {
             text = "Native core: ${NativeBridge.runtimeVersion()}\n\nPilih folder game yang berisi NSUNSR.exe."
             setPadding(0, 12, 0, 24)
         }
+        graphicsView = TextView(this).apply {
+            textSize = 13f
+            text = "GPU: memeriksa dukungan Vulkan..."
+            setPadding(0, 0, 0, 16)
+        }
         chooseButton = Button(this).apply {
             text = "Pilih folder game"
             setOnClickListener {
@@ -66,6 +72,9 @@ class MainActivity : Activity() {
         root.addView(statusView, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
         ))
+        root.addView(graphicsView, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
         root.addView(chooseButton, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
@@ -75,6 +84,16 @@ class MainActivity : Activity() {
 
         val scroll = ScrollView(this).apply { addView(root) }
         setContentView(scroll)
+        Thread {
+            val profile = try {
+                NativeBridge.graphicsProfile()
+            } catch (error: Exception) {
+                "GPU: pemeriksaan gagal."
+            }
+            runOnUiThread {
+                graphicsView.text = profile
+            }
+        }.start()
     }
 
     @Deprecated("Uses the platform document-tree picker for broad Android compatibility")
